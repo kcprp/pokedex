@@ -32,7 +32,7 @@ describe.each([
   },
   {
     input: "  singleWord  ",
-    expected: ["singleWord"],
+    expected: ["singleword"],
   },
   {
     input: " word1  word2 word3 ",
