@@ -8,20 +8,18 @@ export function cleanInput(input: string): string[] {
   return trimmedLower.split(/\s+/);
 }
 
-export function startREPL(state: State) {
+export async function startREPL(state: State) {
   const { rl, commands } = state 
 
   rl.prompt()
 
-  rl.on("line", (input: string) => {
+  rl.on("line", async (input: string) => {
     const cleanedInput = cleanInput(input);
 
     if (cleanedInput.length === 0) {
       rl.prompt();
       return;
     }
-
-    rl.prompt();
 
     const command = cleanedInput[0];
 
@@ -32,10 +30,11 @@ export function startREPL(state: State) {
     }
 
     try {
-      commands[command].callback(state);
+      await commands[command].callback(state);
       rl.prompt();
     } catch (error) {
       console.error(error);
+      rl.prompt();
     }
   });
 }
