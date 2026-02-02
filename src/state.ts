@@ -16,21 +16,18 @@ export type State = {
   prevLocationsURL: string
 }
 
-export async function initState(): Promise<State> {
+export function initState() {
   const rl = createInterface({
     input: process.stdin,
     output: process.stdout,
-    prompt: "Pokedex > "
-  })
+    prompt: "Pokedex > ",
+  });
 
-  const commands = getCommands();
-  const pokeAPI = new PokeAPI()
-
-  return { 
-    rl, 
-    commands, 
-    pokeAPI,
+  return {
+    rl: rl,
+    commands: getCommands(),
+    pokeAPI: new PokeAPI(),
     nextLocationsURL: "",
-    prevLocationsURL: ""
+    prevLocationsURL: "",
   };
 }
