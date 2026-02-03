@@ -2,83 +2,124 @@ import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
-  public cache: Cache;
+  private cache: Cache;
 
-  constructor() {
-    // Set cache reap interval to 5 minutes (300,000 ms)
-    this.cache = new Cache(300_000);
+  constructor(cacheInterval: number) {
+    this.cache = new Cache(cacheInterval);
+  }
+
+  closeCache() {
+    this.cache.stopReapLoop();
   }
 
   async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
-    const url = (pageURL && pageURL.trim() !== "") ? pageURL : `${PokeAPI.baseURL}/location`;
+    const url = pageURL || `${PokeAPI.baseURL}/location-area`;
+
     const cached = this.cache.get<ShallowLocations>(url);
     if (cached) {
       return cached;
     }
 
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`Failed to fetch locations: ${res.status} ${res.statusText}`);
-    }
-    const locations = await res.json() as ShallowLocations;
-    this.cache.add(url, locations);
+    try {
+      const resp = await fetch(url);
 
-    return locations;
+      if (!resp.ok) {
+        throw new Error(`${resp.status} ${resp.statusText}`);
+      }
+
+      const locations: ShallowLocations = await resp.json();
+      this.cache.add(url, locations);
+      return locations;
+    } catch (e) {
+      throw new Error(`Error fetching locations: ${(e as Error).message}`);
+    }
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
-    const url = `${PokeAPI.baseURL}/location/${locationName}`;
+    const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+
     const cached = this.cache.get<Location>(url);
     if (cached) {
       return cached;
     }
 
-    const res = await fetch(url);
-    if (!res.ok) {
+    try {
+      const resp = await fetch(url);
+
+      if (!resp.ok) {
+        throw new Error(`${resp.status} ${resp.statusText}`);
+      }
+
+      const location: Location = await resp.json();
+      this.cache.add(url, location);
+      return location;
+    } catch (e) {
       throw new Error(
-        `Failed to fetch location "${locationName}": ${res.status} ${res.statusText}`
+        `Error fetching location '${locationName}': ${(e as Error).message}`,
       );
     }
-    const location = await res.json() as Location;
-    this.cache.add(url, location);
-
-    return location;
   }
 }
 
 export type ShallowLocations = {
-  count: number,
-  next: string,
-  previous: string,
+  count: number;
+  next: string;
+  previous: string;
   results: {
-    name: string,
-    url: string
-  }[]
+    name: string;
+    url: string;
+  }[];
 };
 
 export type Location = {
-  id: number,
-  name: string,
-  region: {
-    name: string,
-    url: string
-  },
-  areas: {
-    name: string,
-    url: string
-  }[],
-  game_indices: {
-    game_index: number,
-    generation: {
-      name: string,
-      url: string
-    }
-  }[],
+  encounter_method_rates: {
+    encounter_method: {
+      name: string;
+      url: string;
+    };
+    version_details: {
+      rate: number;
+      version: {
+        name: string;
+        url: string;
+      };
+    }[];
+  }[];
+  game_index: number;
+  id: number;
+  location: {
+    name: string;
+    url: string;
+  };
+  name: string;
   names: {
-    name: string,
     language: {
-      name: string,
-      url: string
-    }
-  }[]
+      name: string;
+      url: string;
+    };
+    name: string;
+  }[];
+  pokemon_encounters: {
+    pokemon: {
+      name: string;
+      url: string;
+    };
+    version_details: {
+      encounter_details: {
+        chance: number;
+        condition_values: any[];
+        max_level: number;
+        method: {
+          name: string;
+          url: string;
+        };
+        min_level: number;
+      }[];
+      max_chance: number;
+      version: {
+        name: string;
+        url: string;
+      };
+    }[];
+  }[];
 };

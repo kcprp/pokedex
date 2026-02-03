@@ -22,6 +22,7 @@ export async function startREPL(state: State) {
     }
 
     const command = cleanedInput[0];
+    const args = cleanedInput.slice(1);
 
     if (!(command in commands)) {
       console.log("Unknown command");
@@ -30,7 +31,7 @@ export async function startREPL(state: State) {
     }
 
     try {
-      await commands[command].callback(state);
+      await commands[command].callback(state, ...args);
       rl.prompt();
     } catch (error) {
       console.error(error);

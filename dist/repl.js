@@ -15,13 +15,14 @@ export async function startREPL(state) {
             return;
         }
         const command = cleanedInput[0];
+        const args = cleanedInput.slice(1);
         if (!(command in commands)) {
             console.log("Unknown command");
             rl.prompt();
             return;
         }
         try {
-            await commands[command].callback(state);
+            await commands[command].callback(state, ...args);
             rl.prompt();
         }
         catch (error) {
